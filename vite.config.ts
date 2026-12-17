@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import tailwindcss from "@tailwindcss/vite";
@@ -6,12 +7,18 @@ import { defineConfig } from "vite";
 
 const host = process.env.TAURI_DEV_HOST;
 
+// The project folder as the file system spells it. On Windows a shell can
+// report it as `c:\…` while packages resolve to `C:\…`; Vite then bundles
+// the same file twice (two Reacts: a blank window in release builds).
+const root = realpathSync.native(import.meta.dirname);
+
 // https://vite.dev/config/
 export default defineConfig(() => ({
+  root,
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "./src"),
+      "@": path.resolve(root, "./src"),
     },
   },
 
